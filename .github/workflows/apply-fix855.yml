@@ -1,0 +1,33 @@
+name: apply fix 855 patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_url:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/855-label-from-review
+          fetch-depth: 0
+      - name: Apply patch and push
+        env:
+          PATCH_URL: ${{ inputs.patch_url }}
+        run: |
+          curl -fsSL "$PATCH_URL" -o /tmp/fix855.patch.gz
+          gunzip -c /tmp/fix855.patch.gz > /tmp/fix855.patch
+          git apply --check /tmp/fix855.patch
+          git apply /tmp/fix855.patch
+          git config user.name "Sushant Tripathi"
+          git config user.email "sushantmanitripathiji@gmail.com"
+          git add -A
+          git commit -m "feat(export): derive AutoFA labels from review findings"
+          git push origin HEAD:fix/855-label-from-review
