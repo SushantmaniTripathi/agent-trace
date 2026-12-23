@@ -1,11 +1,8 @@
 name: apply fix 855 patch
 
 on:
-  workflow_dispatch:
-    inputs:
-      patch_url:
-        required: true
-        type: string
+  push:
+    branches: [upload-tmp-855]
 
 permissions:
   contents: write
@@ -19,10 +16,8 @@ jobs:
           ref: fix/855-label-from-review
           fetch-depth: 0
       - name: Apply patch and push
-        env:
-          PATCH_URL: ${{ inputs.patch_url }}
         run: |
-          curl -fsSL "$PATCH_URL" -o /tmp/fix855.patch.gz
+          curl -fsSL "https://raw.githubusercontent.com/SushantmaniTripathi/agent-trace/upload-tmp-855/fix855.patch.gz.b64" -o /tmp/fix855.patch.gz
           gunzip -c /tmp/fix855.patch.gz > /tmp/fix855.patch
           git apply --check /tmp/fix855.patch
           git apply /tmp/fix855.patch
