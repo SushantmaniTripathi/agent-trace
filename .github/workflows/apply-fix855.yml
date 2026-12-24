@@ -24,5 +24,11 @@ jobs:
           git config user.name "Sushant Tripathi"
           git config user.email "sushantmanitripathiji@gmail.com"
           git add -A
-          git commit -m "feat(export): derive AutoFA labels from review findings"
+          git commit -F - <<'MSG'
+          fix(export): read the checks side file before writing the row
+
+          Read and validate the checks side file before the AutoFA row is
+          written, and replace it atomically with fileutil.write_atomic. Pin
+          review_session_findings to `review SESSION --format json` in a test.
+          MSG
           git push origin HEAD:fix/855-label-from-review
